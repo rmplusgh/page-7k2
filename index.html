@@ -33,6 +33,13 @@ async function open_(raw) {
   const d = new DOMParser().parseFromString(html, 'text/html');
   const js = [...d.querySelectorAll('script')].map(x => { x.remove(); return x.textContent; });
   document.head.replaceWith(d.head); document.body.replaceWith(d.body);
+  // Match the area behind the phone's status bar to the top of the screen.
+  const st = document.createElement('style'), tc = document.createElement('meta');
+  st.textContent = 'body:has(.home){background:var(--head)}.home{background:var(--bg)}';
+  tc.name = 'theme-color'; document.head.append(st, tc);
+  const tint = () => { tc.content = getComputedStyle(document.body).backgroundColor; };
+  new MutationObserver(tint).observe(document.getElementById('app'), {childList: true});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tint);
   for (const t of js) { const x = document.createElement('script'); x.textContent = t; document.body.append(x); }
 }
 navigator.serviceWorker?.register('sw.js').catch(() => {});
