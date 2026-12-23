@@ -35,7 +35,10 @@ async function open_(raw) {
   document.head.replaceWith(d.head); document.body.replaceWith(d.body);
   // Match the area behind the phone's status bar to the top of the screen.
   const st = document.createElement('style'), tc = document.createElement('meta');
-  st.textContent = 'body:has(.home){background:var(--head)}.home{background:var(--bg)}';
+  // iOS 26 and later blur the top of Home Screen apps to about 30px below the clock: keep text out of that zone.
+  st.textContent = 'body:has(.home){background:var(--head)}.home{background:var(--bg)}' +
+    '@supports(-webkit-touch-callout:none){@media(display-mode:standalone){' +
+    '.bar{padding-top:calc(28px + env(safe-area-inset-top))}}}';
   tc.name = 'theme-color'; document.head.append(st, tc);
   const tint = () => { tc.content = getComputedStyle(document.body).backgroundColor; };
   new MutationObserver(tint).observe(document.getElementById('app'), {childList: true});
